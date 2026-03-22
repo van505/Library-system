@@ -18,6 +18,26 @@ export default async function AdminDashboard() {
 
   const fullName = (userData?.staff_profiles as any)?.full_name || user.email
 
+  const { count: totalBooks } = await supabase
+    .from("books")
+    .select("*", { count: "exact", head: true })
+    .eq("is_active", true)
+
+  const { count: activeBorrows } = await supabase
+    .from("borrow_records")
+    .select("*", { count: "exact", head: true })
+    .eq("status", "active")
+
+  const { count: pendingReservations } = await supabase
+    .from("reservations")
+    .select("*", { count: "exact", head: true })
+    .eq("status", "pending")
+
+  const { count: unpaidFines } = await supabase
+    .from("fines")
+    .select("*", { count: "exact", head: true })
+    .eq("status", "unpaid")
+
   return (
     <div className="min-h-screen bg-gray-50 flex">
       <aside className="w-64 bg-[#1e3a5f] min-h-screen flex flex-col">
@@ -76,10 +96,10 @@ export default async function AdminDashboard() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {[
-            { label: "Total Books", value: "—", color: "bg-blue-50 border-blue-200" },
-            { label: "Active Borrows", value: "—", color: "bg-amber-50 border-amber-200" },
-            { label: "Reservations", value: "—", color: "bg-green-50 border-green-200" },
-            { label: "Unpaid Fines", value: "—", color: "bg-red-50 border-red-200" },
+            { label: "Total Books", value: totalBooks ?? 0, color: "bg-blue-50 border-blue-200" },
+            { label: "Active Borrows", value: activeBorrows ?? 0, color: "bg-amber-50 border-amber-200" },
+            { label: "Reservations", value: pendingReservations ?? 0, color: "bg-green-50 border-green-200" },
+            { label: "Unpaid Fines", value: unpaidFines ?? 0, color: "bg-red-50 border-red-200" },
           ].map((stat) => (
             <div key={stat.label} className={`rounded-xl border p-6 ${stat.color}`}>
               <p className="text-sm text-gray-500">{stat.label}</p>
