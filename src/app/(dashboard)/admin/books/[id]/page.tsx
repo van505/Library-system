@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import { createClient } from "@/utils/supabase/client"
 import Link from "next/link"
+import AdminSidebar from "@/components/AdminSidebar"
 
 const COPY_STATUSES = ["available", "on_loan", "reserved", "damaged", "lost"]
 
@@ -77,11 +78,13 @@ export default function BookDetailPage() {
     lost: "bg-red-100 text-red-700",
   }
 
-  if (loading) return <div className="p-8 text-gray-500">Loading...</div>
-  if (!book) return <div className="p-8 text-gray-500">Book not found.</div>
+  if (loading) return <div className="min-h-screen bg-gray-50 flex"><AdminSidebar /><div className="flex-1 p-8 text-gray-500">Loading...</div></div>
+  if (!book) return <div className="min-h-screen bg-gray-50 flex"><AdminSidebar /><div className="flex-1 p-8 text-gray-500">Book not found.</div></div>
 
   return (
-    <div className="p-8 max-w-4xl">
+    <div className="min-h-screen bg-gray-50 flex">
+      <AdminSidebar />
+      <main className="flex-1 p-8 max-w-5xl">
       <div className="mb-6">
         <Link href="/admin/books" className="text-sm text-gray-500 hover:text-[#1e3a5f] mb-2 inline-block">← Back to Books</Link>
         <div className="flex items-start justify-between">
@@ -179,6 +182,7 @@ export default function BookDetailPage() {
           </div>
         </form>
       </div>
+      </main>
     </div>
   )
 }

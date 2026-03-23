@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { createClient } from "@/utils/supabase/client"
 import Link from "next/link"
+import StaffSidebar from "@/components/StaffSidebar"
 
 type Step = "student" | "book" | "confirm" | "done"
 
@@ -168,7 +169,9 @@ export default function ProcessBorrowPage() {
   }
 
   return (
-    <div className="p-8 max-w-2xl">
+    <div className="min-h-screen bg-gray-50 flex">
+      <StaffSidebar />
+      <main className="flex-1 p-8">
       <div className="mb-6">
         <Link href="/staff/borrows" className="text-sm text-gray-500 hover:text-[#1e3a5f] mb-2 inline-block">← Back to Borrows</Link>
         <h1 className="text-2xl font-bold text-[#1e3a5f]">Process Borrow</h1>
@@ -307,6 +310,7 @@ export default function ProcessBorrowPage() {
           </button>
         </div>
       )}
+      </main>
     </div>
   )
 }

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { createClient } from "@/utils/supabase/client"
-import Link from "next/link"
+import StudentSidebar from "@/components/StudentSidebar"
 
 export default function StudentFinesPage() {
   const supabase = createClient()
@@ -16,7 +16,7 @@ export default function StudentFinesPage() {
       if (!user) return
       const { data } = await supabase
         .from("fines")
-        .select("id, amount, amount_paid, status, issued_at, paid_at, borrow_records(due_date, book_copies(books(title)))")
+        .select("id, amount, amount_paid, status, issued_at, borrow_records(book_copies(books(title)))")
         .eq("user_id", user.id)
         .order("issued_at", { ascending: false })
       if (data) {
@@ -37,41 +37,7 @@ export default function StudentFinesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
-      <aside className="w-64 bg-[#1e3a5f] min-h-screen flex flex-col">
-        <div className="px-6 py-6 border-b border-blue-800">
-          <div className="flex items-center gap-3">
-            <div className="bg-[#f0a500] rounded-full w-10 h-10 flex items-center justify-center">
-              <span className="text-white font-bold text-lg">L</span>
-            </div>
-            <div>
-              <p className="text-white font-bold text-sm">Library System</p>
-              <p className="text-blue-300 text-xs">Student Portal</p>
-            </div>
-          </div>
-        </div>
-        <nav className="flex-1 px-4 py-6 space-y-1">
-          {[
-            { label: "Dashboard", href: "/student" },
-            { label: "Browse Books", href: "/student/books" },
-            { label: "My Borrows", href: "/student/borrows" },
-            { label: "My Reservations", href: "/student/reservations" },
-            { label: "My Fines", href: "/student/fines" },
-            { label: "Chatbot", href: "/student/chatbot" },
-          ].map((item) => (
-            <Link key={item.href} href={item.href}
-              className="block px-4 py-2.5 rounded-lg text-blue-100 hover:bg-blue-800 hover:text-white text-sm transition-colors">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="px-4 py-4 border-t border-blue-800">
-          <a href="/api/auth/signout"
-            className="block w-full text-center px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm transition-colors">
-            Sign Out
-          </a>
-        </div>
-      </aside>
-
+      <StudentSidebar />
       <main className="flex-1 p-8">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-[#1e3a5f]">My Fines</h1>
@@ -85,14 +51,13 @@ export default function StudentFinesPage() {
             <p className="text-xs text-red-500 mt-1">Please settle your fines at the library counter.</p>
           </div>
         )}
-
         {totalUnpaid === 0 && !loading && fines.length > 0 && (
           <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
             <p className="text-sm text-green-700 font-medium">✓ All fines settled</p>
           </div>
         )}
 
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
