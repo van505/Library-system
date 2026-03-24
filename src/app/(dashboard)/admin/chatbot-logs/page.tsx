@@ -9,7 +9,8 @@ export default async function ChatbotLogsPage() {
 
   const { data: userData } = await supabase
     .from("users").select("roles(name)").eq("id", user.id).single()
-  if ((userData?.roles as any)?.name !== "admin") redirect("/login")
+  const roleName = Array.isArray(userData?.roles) ? userData.roles[0]?.name : (userData?.roles as any)?.name
+  if (roleName !== "admin") redirect("/login")
 
   const { data: logs } = await supabase
     .from("chatbot_logs")

@@ -89,6 +89,11 @@ INSTRUCTIONS:
   })
 
   const data = await response.json()
+  
+  if (!response.ok) {
+    console.error("Anthropic API Error:", JSON.stringify(data, null, 2))
+  }
+
   const aiResponse = data.content?.[0]?.text || "Sorry, I could not process your request."
 
   if (userId) {

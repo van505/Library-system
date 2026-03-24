@@ -2,6 +2,9 @@ import { createClient } from "@/utils/supabase/server"
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import StaffSidebar from "@/components/StaffSidebar"
+import { BookOpen, BookMarked, Clock, AlertCircle } from "lucide-react"
+
+export const metadata = { title: "Staff Dashboard | Library System" }
 
 export default async function StaffDashboard() {
   const supabase = await createClient()
@@ -14,8 +17,8 @@ export default async function StaffDashboard() {
     .eq("id", user.id)
     .single()
 
-  const role = (userData?.roles as any)?.name
-  if (role !== "staff") redirect("/login")
+  const roleName = Array.isArray(userData?.roles) ? userData.roles[0]?.name : (userData?.roles as any)?.name
+  if (roleName !== "staff") redirect("/login")
 
   const fullName = (userData?.staff_profiles as any)?.full_name || user.email
 
@@ -32,39 +35,46 @@ export default async function StaffDashboard() {
   ])
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-[#f8fafc] flex">
       <StaffSidebar />
       <main className="flex-1 p-8">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-[#1e3a5f]">Staff Dashboard</h1>
-          <p className="text-gray-500 text-sm mt-1">Welcome back, {fullName}</p>
+          <p className="text-[#64748b] text-sm mt-1">Welcome back, {fullName}</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {[
-            { label: "Total Books", value: totalBooks ?? 0, color: "bg-blue-50 border-blue-200" },
-            { label: "Active Borrows", value: activeBorrows ?? 0, color: "bg-amber-50 border-amber-200" },
-            { label: "Pending Reservations", value: pendingReservations ?? 0, color: "bg-green-50 border-green-200" },
-            { label: "Unpaid Fines", value: unpaidFines ?? 0, color: "bg-red-50 border-red-200" },
+            { label: "Total Books", value: totalBooks ?? 0, icon: BookOpen, colbg: "bg-blue-50", iconCol: "text-blue-600" },
+            { label: "Active Borrows", value: activeBorrows ?? 0, icon: BookMarked, colbg: "bg-amber-50", iconCol: "text-amber-600" },
+            { label: "Pending Reservations", value: pendingReservations ?? 0, icon: Clock, colbg: "bg-green-50", iconCol: "text-green-600" },
+            { label: "Unpaid Fines", value: unpaidFines ?? 0, icon: AlertCircle, colbg: "bg-red-50", iconCol: "text-red-600" },
           ].map((stat) => (
-            <div key={stat.label} className={`rounded-xl border p-6 ${stat.color}`}>
-              <p className="text-sm text-gray-500">{stat.label}</p>
-              <p className="text-3xl font-bold text-[#1e3a5f] mt-1">{stat.value}</p>
+            <div key={stat.label} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col hover:shadow-md hover:-translate-y-1 transition-all">
+              <div className={`p-3 rounded-xl ${stat.colbg} inline-block self-start mb-4`}>
+                <stat.icon className={`w-6 h-6 ${stat.iconCol}`} />
+              </div>
+              <div>
+                <p className="text-3xl font-bold text-[#1e3a5f]">{stat.value}</p>
+                <p className="text-sm font-medium text-[#64748b] mt-1">{stat.label}</p>
+              </div>
             </div>
           ))}
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-[#1e3a5f] mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+          <h2 className="text-xl font-bold text-[#1e3a5f] mb-6">Quick Actions</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
-              { label: "Process Borrow", href: "/staff/borrows/new" },
-              { label: "View Reservations", href: "/staff/reservations" },
-              { label: "Manage Fines", href: "/staff/fines" },
-              { label: "Add Book", href: "/staff/books" },
-              { label: "Manage Shelves", href: "/staff/shelves" },
-              { label: "Open Chatbot", href: "/staff/chatbot" },
+              { label: "Process Borrow", href: "/staff/borrows/new", icon: BookMarked },
+              { label: "View Reservations", href: "/staff/reservations", icon: Clock },
+              { label: "Manage Fines", href: "/staff/fines", icon: AlertCircle },
+              { label: "Add Book", href: "/staff/books", icon: BookOpen },
+              { label: "Open Chatbot", href: "/staff/chatbot", icon: BookOpen }, 
             ].map((action) => (
               <Link key={action.href} href={action.href}
-                className="block text-center px-4 py-3 rounded-lg border border-[#1e3a5f] text-[#1e3a5f] text-sm hover:bg-[#1e3a5f] hover:text-white transition-colors font-medium">
+                className="flex items-center gap-3 px-5 py-4 rounded-xl border border-gray-200 text-[#1e3a5f] hover:border-[#1e3a5f] hover:bg-gray-50 transition-all font-medium group">
+                <div className="bg-gray-100 p-2 rounded-lg group-hover:bg-[#1e3a5f] group-hover:text-white transition-colors">
+                  <action.icon className="w-5 h-5" />
+                </div>
                 {action.label}
               </Link>
             ))}

@@ -9,9 +9,12 @@ export default async function StaffBooksPage() {
   if (!user) redirect("/login")
 
   const { data: userData } = await supabase
-    .from("users").select("roles(name)").eq("id", user.id).single()
-  const role = (userData?.roles as any)?.name
-  if (!["admin", "staff"].includes(role)) redirect("/login")
+    .from("users")
+    .select("roles(name)")
+    .eq("id", user.id)
+    .single()
+  const roleName = Array.isArray(userData?.roles) ? userData.roles[0]?.name : (userData?.roles as any)?.name
+  if (roleName !== "staff") redirect("/login")
 
   const { data: books } = await supabase
     .from("books")

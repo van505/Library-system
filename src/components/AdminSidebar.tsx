@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { createClient } from "@/utils/supabase/client"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 const navItems = [
   { label: "Dashboard", href: "/admin" },
@@ -19,6 +20,7 @@ const navItems = [
 
 export default function AdminSidebar() {
   const supabase = createClient()
+  const pathname = usePathname()
   const [email, setEmail] = useState("")
   const [fullName, setFullName] = useState("")
 
@@ -51,12 +53,19 @@ export default function AdminSidebar() {
         </div>
       </div>
       <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-        {navItems.map((item) => (
-          <Link key={item.href} href={item.href}
-            className="block px-4 py-2.5 rounded-lg text-blue-100 hover:bg-blue-800 hover:text-white text-sm transition-colors">
-            {item.label}
-          </Link>
-        ))}
+        {navItems.map((item) => {
+          const isActive = pathname === item.href
+          return (
+            <Link key={item.href} href={item.href}
+              className={`block px-4 py-2.5 rounded-lg text-sm transition-colors ${
+                isActive 
+                  ? "bg-[#f0a500] text-[#1e3a5f] font-bold shadow-sm" 
+                  : "text-blue-100 hover:bg-blue-800 hover:text-white"
+              }`}>
+              {item.label}
+            </Link>
+          )
+        })}
       </nav>
       <div className="px-4 py-4 border-t border-blue-800">
         <div className="px-4 py-2 mb-2">

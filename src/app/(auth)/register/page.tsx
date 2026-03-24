@@ -2,242 +2,134 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
 import { createClient } from "@/utils/supabase/client"
-import { BookOpen, Mail, Lock, Eye, EyeOff, User, Hash, GraduationCap } from "lucide-react"
+import Link from "next/link"
+import { UserPlus, Eye, EyeOff } from "lucide-react"
 
 export default function RegisterPage() {
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [fullName, setFullName] = useState("")
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const router = useRouter()
   const supabase = createClient()
-  const [step, setStep] = useState(1)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
-
-  const [form, setForm] = useState({
-    email: "",
-    password: "",
-    fullName: "",
-    studentNumber: "",
-    course: "",
-    yearLevel: "",
-    contactNumber: "",
-  })
-
-  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
-    setError("")
+    setError(null)
 
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email: form.email,
-      password: form.password,
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+        },
+      },
     })
 
-    if (signUpError) {
-      setError(signUpError.message)
+    if (authError) {
+      setError(authError.message)
       setLoading(false)
       return
     }
 
-    if (data.user) {
-      const { data: roleData } = await supabase
-        .from("roles")
-        .select("id")
-        .eq("name", "student")
-        .single()
-
-      await supabase.from("users").insert({
-        id: data.user.id,
-        email: form.email,
-        role_id: roleData?.id,
-        membership_status: "active",
-        is_active: true,
-      })
-
-      await supabase.from("student_profiles").insert({
-        user_id: data.user.id,
-        full_name: form.fullName,
-        student_number: form.studentNumber,
-        course: form.course,
-        year_level: form.yearLevel,
-        contact_number: form.contactNumber,
-      })
-
-      router.push("/student")
+    if (authData.user) {
+      router.push("/dashboard")
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-8">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
-          <div className="bg-[#1e3a5f] px-8 py-8 text-center">
-            <div className="flex justify-center mb-3">
-              <div className="bg-[#f0a500] rounded-full p-3">
-                <BookOpen className="text-white w-7 h-7" />
-              </div>
-            </div>
-            <h1 className="text-white text-2xl font-bold">Create Account</h1>
-            <p className="text-blue-200 text-sm mt-1">Student Registration</p>
-            <div className="flex justify-center gap-2 mt-4">
-              <div className={`h-2 w-16 rounded-full ${step === 1 ? "bg-[#f0a500]" : "bg-blue-300"}`} />
-              <div className={`h-2 w-16 rounded-full ${step === 2 ? "bg-[#f0a500]" : "bg-blue-300"}`} />
-            </div>
+    <div className="min-h-screen bg-[#f8fafc] flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Decorative background vectors */}
+      <div className="absolute top-0 left-0 w-full h-96 bg-[#1e3a5f] -skew-y-3 transform origin-top-left -z-10 shadow-xl" />
+      <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-white/5 blur-3xl -z-10" />
+      <div className="absolute top-32 -left-32 w-80 h-80 rounded-full bg-white/5 blur-3xl -z-10" />
+
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-gray-100 p-10 flex flex-col relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#1e3a5f] to-[#f0a500]" />
+        
+        <div className="flex flex-col items-center mb-8">
+          <div className="bg-[#1e3a5f]/10 p-4 rounded-full mb-4">
+            <UserPlus className="w-8 h-8 text-[#1e3a5f]" />
           </div>
+          <h2 className="text-3xl font-bold text-[#1e3a5f] bg-clip-text">Student Registration</h2>
+          <p className="text-gray-500 text-sm mt-2 text-center">Create a portal account to access all digital collections and borrows.</p>
+        </div>
 
-          <div className="px-8 py-8">
-            {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm">
-                {error}
-              </div>
-            )}
+        <form onSubmit={handleRegister}>
+          {error && <div className="p-3 mb-6 bg-red-50 border border-red-100 text-red-600 text-sm font-medium rounded-xl text-center animate-in fade-in zoom-in duration-300">{error}</div>}
 
-            {step === 1 && (
-              <div className="space-y-4">
-                <h2 className="text-[#1e3a5f] text-lg font-semibold">Account Details</h2>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                      type="email"
-                      name="email"
-                      value={form.email}
-                      onChange={handleChange}
-                      required
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] text-sm"
-                      placeholder="you@school.edu"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      name="password"
-                      value={form.password}
-                      onChange={handleChange}
-                      required
-                      className="w-full pl-10 pr-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] text-sm"
-                      placeholder="Min. 8 characters"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
+          <div className="space-y-4 flex-1">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="fullName">Full Name</label>
+              <input
+                id="fullName"
+                type="text"
+                className="w-full border border-gray-200 px-4 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/20 focus:border-[#1e3a5f] transition-all bg-gray-50 hover:bg-white text-sm"
+                placeholder="Juan de la Cruz"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="email">Email Address</label>
+              <input
+                id="email"
+                type="email"
+                className="w-full border border-gray-200 px-4 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/20 focus:border-[#1e3a5f] transition-all bg-gray-50 hover:bg-white text-sm"
+                placeholder="student@university.edu"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="password">Password</label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  className="w-full border border-gray-200 px-4 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/20 focus:border-[#1e3a5f] transition-all bg-gray-50 hover:bg-white text-sm pr-10"
+                  placeholder="Min. 8 characters"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={8}
+                />
                 <button
-                  onClick={() => setStep(2)}
-                  disabled={!form.email || !form.password}
-                  className="w-full bg-[#1e3a5f] text-white py-3 rounded-lg font-medium hover:bg-[#162d4a] transition-colors disabled:opacity-50"
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
                 >
-                  Next
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-            )}
-
-            {step === 2 && (
-              <form onSubmit={handleRegister} className="space-y-4">
-                <h2 className="text-[#1e3a5f] text-lg font-semibold">Student Information</h2>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                      type="text"
-                      name="fullName"
-                      value={form.fullName}
-                      onChange={handleChange}
-                      required
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] text-sm"
-                      placeholder="Juan Dela Cruz"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Student Number</label>
-                  <div className="relative">
-                    <Hash className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                      type="text"
-                      name="studentNumber"
-                      value={form.studentNumber}
-                      onChange={handleChange}
-                      required
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] text-sm"
-                      placeholder="2024-00001"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Course</label>
-                  <div className="relative">
-                    <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                      type="text"
-                      name="course"
-                      value={form.course}
-                      onChange={handleChange}
-                      required
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] text-sm"
-                      placeholder="BSIT"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Year Level</label>
-                  <select
-                    name="yearLevel"
-                    value={form.yearLevel}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] text-sm"
-                  >
-                    <option value="">Select year level</option>
-                    <option value="1st Year">1st Year</option>
-                    <option value="2nd Year">2nd Year</option>
-                    <option value="3rd Year">3rd Year</option>
-                    <option value="4th Year">4th Year</option>
-                  </select>
-                </div>
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="w-full border border-[#1e3a5f] text-[#1e3a5f] py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors"
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-[#1e3a5f] text-white py-3 rounded-lg font-medium hover:bg-[#162d4a] transition-colors disabled:opacity-50"
-                  >
-                    {loading ? "Creating..." : "Register"}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            <p className="text-center text-sm text-gray-500 mt-6">
-              Already have an account?{" "}
-              <Link href="/login" className="text-[#f0a500] font-medium hover:underline">
-                Sign in here
-              </Link>
-            </p>
+            </div>
           </div>
-        </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full mt-8 bg-[#1e3a5f] text-white py-3.5 rounded-xl font-semibold hover:bg-[#162d4a] transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-md hover:shadow-lg hover:-translate-y-0.5 flex justify-center items-center"
+          >
+            {loading ? (
+              <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            ) : "Create Account"}
+          </button>
+        </form>
+        <p className="mt-8 text-center text-sm text-gray-500">
+          Already have an account?{" "}
+          <Link href="/login" className="text-[#f0a500] hover:text-[#d4940a] font-semibold hover:underline transition-colors">
+            Sign In here
+          </Link>
+        </p>
       </div>
     </div>
   )

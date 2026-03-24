@@ -13,11 +13,11 @@ export default async function DashboardRedirect() {
     .eq("id", user.id)
     .maybeSingle()
 
-  const role = (userData?.roles as any)?.name
+  const roleName = Array.isArray(userData?.roles) ? userData.roles[0]?.name : (userData?.roles as any)?.name
 
-  if (role === "admin") redirect("/admin")
-  if (role === "staff") redirect("/staff")
-  if (role === "student") redirect("/student")
+  if (roleName === "admin") redirect("/admin")
+  if (roleName === "staff") redirect("/staff")
+  if (roleName === "student") redirect("/student")
 
   redirect("/login")
 }

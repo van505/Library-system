@@ -13,7 +13,8 @@ export async function POST(request: Request) {
     .eq("id", user.id)
     .single()
 
-  if ((userData?.roles as any)?.name !== "admin") {
+  const roleName = Array.isArray(userData?.roles) ? userData.roles[0]?.name : (userData?.roles as any)?.name
+  if (roleName !== "admin") {
     return NextResponse.json({ error: "Only admin can create staff accounts" }, { status: 403 })
   }
 

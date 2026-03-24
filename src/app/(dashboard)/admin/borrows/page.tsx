@@ -9,8 +9,8 @@ export default async function BorrowRecordsPage() {
 
   const { data: userData } = await supabase
     .from("users").select("roles(name)").eq("id", user.id).single()
-  const role = (userData?.roles as any)?.name
-  if (!["admin", "staff"].includes(role)) redirect("/login")
+  const roleName = Array.isArray(userData?.roles) ? userData.roles[0]?.name : (userData?.roles as any)?.name
+  if (!["admin", "staff"].includes(roleName)) redirect("/login")
 
   const { data: borrows } = await supabase
     .from("borrow_records")
